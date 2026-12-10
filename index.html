@@ -148,6 +148,22 @@
   .dup-why{margin-top:14px;background:#FBFAF6;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14.5px;line-height:1.45;}
   .dup-ft{padding:16px 22px 20px;}
   .dup-ft .btn{width:100%;padding:15px;font-size:17px;}
+  /* Porter / In-house: vehicle number at the gate */
+  .card.vh{max-width:440px;padding:0;overflow:hidden;border:3px solid var(--gold);}
+  .vh-hd{padding:16px 20px 4px;display:flex;align-items:center;gap:8px;}
+  .vh-tag{background:#000;color:#fff;font:900 12px 'Inter';border-radius:6px;padding:3px 8px;letter-spacing:.04em;}
+  .vh-oid{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--forest);flex:1;word-break:break-all;}
+  .vh-bd{padding:4px 20px 6px;}
+  .vh-who{font-size:13.5px;color:var(--muted);}
+  .vh-lab{display:block;font:800 11.5px 'Inter';letter-spacing:.06em;color:var(--muted);margin:14px 0 5px;}
+  .vh-in{width:100%;box-sizing:border-box;border:2px solid var(--forest);border-radius:12px;padding:12px;font:900 20px 'Inter';letter-spacing:1px;text-transform:uppercase;}
+  .vh-help{font-size:12px;color:var(--muted);margin-top:5px;}
+  .vh-err{font-size:12.5px;color:var(--bad);font-weight:700;margin-top:5px;}
+  .vh-ft{display:flex;gap:8px;padding:14px 20px 18px;}
+  .vh-ft .btn{padding:14px;font-size:16px;} .vh-ft #vhSave{flex:1 1 auto;width:auto;} .vh-ft #vhSkip{flex:0 0 auto;width:auto;padding:14px 20px;}
+  .vchip{display:inline-block;background:#000;color:#fff;font:800 11px 'Inter';border-radius:5px;padding:1px 6px;margin-left:4px;letter-spacing:.03em;}
+  .vmiss{display:inline-block;background:var(--bad-bg);color:var(--bad);font:800 11px 'Inter';border-radius:5px;padding:1px 6px;margin-left:4px;}
+  .vadd{border:1px solid var(--forest);background:#fff;color:var(--forest);border-radius:6px;font:700 11.5px 'Inter';padding:1px 7px;margin-left:4px;cursor:pointer;}
   .bx-warn{margin-top:12px;background:#FFF3D6;color:#7A4F00;border-radius:10px;padding:10px 12px;font:700 14px 'Inter';}
   .bx-bar{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--line);font:700 12px 'Inter';color:var(--muted);text-transform:uppercase;letter-spacing:.07em;}
   .bx-bar .btn{padding:7px 12px;font-size:12.5px;width:auto;}
@@ -226,6 +242,20 @@
     <div class="dup-hd" id="dupTitle">&#9888; ALREADY SCANNED</div>
     <div class="dup-bd" id="dupBody"></div>
     <div class="dup-ft"><button class="btn" id="dupOk">OK</button></div>
+  </div>
+</div>
+
+<div class="modal" id="vehModal" hidden>
+  <div class="card vh">
+    <div class="vh-hd"><span class="vh-tag" id="vhTag">PORTER</span><span class="vh-oid" id="vhOid"></span></div>
+    <div class="vh-bd">
+      <div class="vh-who" id="vhWho"></div>
+      <label class="vh-lab" for="vhIn">VEHICLE NUMBER *</label>
+      <input class="vh-in" id="vhIn" placeholder="KA 01 AB 1234" autocomplete="off" autocapitalize="characters" maxlength="20">
+      <div class="vh-help" id="vhHelp">Type the number plate of the Porter vehicle taking this order.</div>
+      <div class="vh-err" id="vhErr" hidden></div>
+    </div>
+    <div class="vh-ft"><button class="btn" id="vhSave">&#10004; Save vehicle</button><button class="btn ghost" id="vhSkip">Skip</button></div>
   </div>
 </div>
 
@@ -324,7 +354,7 @@ async function addToBucket(raw){
   $('code').value = '';
   if(!code) return;
   if(!guard){ askGuard(); return; }
-  if(!$('boxModal').hidden || !$('dupModal').hidden) return;
+  if(!$('boxModal').hidden || !$('dupModal').hidden || !$('vehModal').hidden) return;
   const now = Date.now();
   if(code === lastCode && now - lastAt < 2500) return;
   lastCode = code; lastAt = now;
@@ -364,8 +394,9 @@ function openBoxes(d){
                      name: o.name, city: o.city, courier: o.courier, at: Date.now() });
     flashKey = String(o.orderid).toLowerCase();
     saveBucket(); beep('ok');
-    showResult('r-ok', '&#10004; ADDED', `<div class="oid">${esc(o.orderid)} · Box ${target.box} of ${d.boxes.length}</div><div class="meta">${[o.name, o.city, o.courier].filter(Boolean).map(esc).join(' · ')}</div>`);
-    focusCode();
+    showResult('r-ok', '&#10004; ADDED', `<div class="oid">${esc(o.orderid)} · Box ${target.box} of ${d.boxes.length}</div><div class="meta">${[o.name, o.city, o.courier].filter(Boolean).map(esc).join(' · ')}${o.porter && o.veh ? ' · Vehicle <b>' + esc(o.veh) + '</b>' : ''}</div>`);
+    if(o.porter && !o.veh && !VEH[String(o.orderid).toLowerCase()]) askVeh(o, target.box, d.boxes.length);
+    else focusCode();
     return;
   }
   // something is wrong: one clear alert
@@ -512,13 +543,58 @@ function renderList(){
     const chip = { 'DISPATCHED':'DISPATCHED', 'PARTIAL':`BOX ${r.box}/${r.total}`, 'ALREADY OUT':'ALREADY OUT', 'NOT FOUND':'NOT FOUND', 'MISMATCH':'MISMATCH', 'QUEUED':'OFFLINE' }[r.status] || r.status;
     const cls = 'c-' + String(r.status).split(' ')[0];
     const sub = [r.name, r.courier, r.by ? 'by ' + r.by : ''].filter(Boolean).map(esc).join(' · ');
-    return `<div class="item"><div class="t">${esc(r.at)}</div><div class="m"><b>${esc(r.orderid)}</b><span>${sub}</span></div><span class="chip ${cls}">${esc(chip)}</span></div>`;
+    const out1 = r.status === 'DISPATCHED' || r.status === 'PARTIAL';
+    const vk = String(r.orderid).toLowerCase(), veh = r.veh || VEH[vk] || '';
+    const vtag = !r.porter || !out1 ? '' : veh ? `<span class="vchip">${esc(veh)}</span>` : `<span class="vmiss">vehicle missing</span><button class="vadd" data-oid="${esc(r.orderid)}" data-name="${esc(r.name || '')}">+ Add</button>`;
+    return `<div class="item"><div class="t">${esc(r.at)}</div><div class="m"><b>${esc(r.orderid)}</b>${vtag}<span>${sub}</span></div><span class="chip ${cls}">${esc(chip)}</span></div>`;
   }).join('');
 }
 $('refreshBtn').onclick = () => loadToday();
+$('list').addEventListener('click', e => {
+  const b = e.target.closest('.vadd'); if(!b) return;
+  if(!guard){ askGuard(); return; }
+  askVeh({ orderid: b.dataset.oid, name: b.dataset.name, courier: 'Porter' });
+});
+
+/* ---------- Porter / In-house: vehicle number (saved like the Partner app: Label Log "Partner Vehicle") ---------- */
+const VEH = store.get('gate.veh', {});          // orderid -> vehicle saved from this device today (shown before the next refresh)
+let vehFor = null;
+function askVeh(o, box, total){
+  vehFor = o;
+  $('vhTag').textContent = /in-?house/i.test(o.courier || '') ? 'IN-HOUSE' : 'PORTER';
+  $('vhOid').textContent = o.orderid;
+  $('vhWho').textContent = [o.name, o.city, box ? 'Box ' + box + ' of ' + total : ''].filter(Boolean).join(' · ');
+  $('vhIn').value = ''; $('vhErr').hidden = true;
+  $('vhSave').disabled = false; $('vhSave').innerHTML = '&#10004; Save vehicle';
+  $('vehModal').hidden = false;
+  setTimeout(() => $('vhIn').focus(), 60);
+  beep('warn');
+}
+function closeVeh(){ $('vehModal').hidden = true; vehFor = null; focusCode(); }
+$('vhSkip').onclick = closeVeh;
+$('vhIn').addEventListener('input', () => { $('vhIn').value = $('vhIn').value.toUpperCase().replace(/[^A-Z0-9 ]/g, ''); $('vhErr').hidden = true; });
+$('vhIn').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); $('vhSave').click(); } if(e.key === 'Escape') closeVeh(); });
+$('vhSave').onclick = async () => {
+  const o = vehFor; if(!o) return;
+  const veh = $('vhIn').value.trim().replace(/\s+/g, ' ');
+  if(veh.replace(/\s/g, '').length < 4){ $('vhErr').textContent = 'Enter the full vehicle number'; $('vhErr').hidden = false; $('vhIn').focus(); return; }
+  $('vhSave').disabled = true; $('vhSave').textContent = 'Saving…';
+  try{
+    const res = await fetch(LOG_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({ action:'pt', op:'set', id: o.orderid, vehSet: true, veh: veh, via: 'Security gate · ' + (guard || '') }) });
+    const d = await res.json();
+    if(!d || !d.ok) throw new Error((d && d.error) || 'Not saved');
+    VEH[String(o.orderid).toLowerCase()] = veh; store.set('gate.veh', VEH);
+    showResult('r-ok', '&#10004; VEHICLE SAVED', `<div class="oid">${esc(o.orderid)}</div><div class="meta">Vehicle <b>${esc(veh)}</b> saved in the system.</div>`);
+    beep('ok'); closeVeh(); renderList();
+  }catch(err){
+    $('vhSave').disabled = false; $('vhSave').innerHTML = '&#10004; Try again';
+    $('vhErr').textContent = 'Not saved: ' + (err.message === 'Failed to fetch' ? 'no internet' : err.message); $('vhErr').hidden = false;
+  }
+};
 
 /* ---------- USB / keyboard scanner: the input keeps focus, Enter submits ---------- */
-function focusCode(){ if($('guardModal').hidden && $('boxModal').hidden && $('dupModal').hidden && !camOn && DEVICE === 'Gate PC') $('code').focus(); }
+function focusCode(){ if($('guardModal').hidden && $('boxModal').hidden && $('dupModal').hidden && $('vehModal').hidden && !camOn && DEVICE === 'Gate PC') $('code').focus(); }
 $('code').addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === 'Tab'){ e.preventDefault(); addToBucket($('code').value); } });
 $('goBtn').onclick = () => addToBucket($('code').value);
 document.addEventListener('click', e => { if(!e.target.closest('input,button,label,#reader,.modal')) focusCode(); });
@@ -559,7 +635,7 @@ $('camBtn').onclick = async () => {
   camTimer = setInterval(camTick, 140);
 };
 async function camTick(){
-  if(!camOn || camBusy || !$('boxModal').hidden || !$('dupModal').hidden) return;
+  if(!camOn || camBusy || !$('boxModal').hidden || !$('dupModal').hidden || !$('vehModal').hidden) return;
   const v = $('camVid'); if(v.readyState < 2) return;
   camBusy = true;
   try{
