@@ -149,10 +149,17 @@ async function load(){
     TODAY=ROWS.filter(r=>g(r,'Logged at').startsWith(tk)).map(r=>({orderid:g(r,'Order ID'),company:g(r,'Company')||g(r,'Name'),name:g(r,'Name'),city:g(r,'City'),courier:g(r,'Courier'),boxes:+g(r,'Total Boxes')||1,st:g(r,'Dispatch Status'),t:parseLogged(g(r,'Logged at'))})).sort((a,b)=>b.t-a.t);
     DISP=ROWS.filter(r=>g(r,'Dispatch Date')===tk&&/dispatch|partly/i.test(g(r,'Dispatch Status'))).map(r=>({orderid:g(r,'Order ID'),courier:g(r,'Courier'),boxes:/partly/i.test(g(r,'Dispatch Status'))?partOut(g(r,'Dispatch Status')):(+g(r,'Total Boxes')||1)}));
     RTO=ROWS.filter(r=>/rto|return/i.test(g(r,'Partner Status')+' '+g(r,'Delivery Status')+' '+g(r,'Order Status'))&&!/deliver/i.test(g(r,'Order Status'))&&now-parseLogged(g(r,'Logged at'))<D30*2).map(r=>({orderid:g(r,'Order ID'),company:g(r,'Company')||g(r,'Name'),city:g(r,'City'),courier:g(r,'Courier'),boxes:+g(r,'Total Boxes')||1,t:parseLogged(g(r,'Logged at'))})).filter(o=>now-o.t<D30).sort((a,b)=>b.t-a.t);
+    buildIdx();
     $('err').hidden=true;$('dot').style.background='#7CDB98';$('upd').textContent='Live · '+hm(Date.now());
   }catch(e){$('dot').style.background='#F0A35E';$('upd').textContent='Not updated';$('err').hidden=false;$('err').textContent=(e.message==='Failed to fetch'?'Could not reach the Google Sheet. Check the internet.':e.message)+' Scanning still works; the board refreshes every minute.'}
   render();
 }
+let IDX=new Map();
+function buildIdx(){const m=new Map();
+  ROWS.forEach(r=>{const id=g(r,'Order ID').trim();if(!id)return;const awbs=g(r,'Tracking ID').split(/[\s,;|]+/).map(x=>x.trim()).filter(x=>x.length>=6);
+    const o={orderid:id,name:g(r,'Name'),company:g(r,'Company')||g(r,'Name'),city:g(r,'City'),courier:g(r,'Courier'),total:Math.max(1,+g(r,'Total Boxes')||1),status:g(r,'Dispatch Status'),veh:g(r,'Partner Vehicle'),awbs};
+    m.set(id.toUpperCase(),{o});awbs.forEach((a,i)=>{if(!m.has(a.toUpperCase()))m.set(a.toUpperCase(),{o,awb:a,box:awbs.length>1?i+1:0})})});
+  IDX=m}
 const coInfo=id=>{const r=ROWS.find(x=>g(x,'Order ID')===id);return r?{company:g(r,'Company')||g(r,'Name'),cat:g(r,'Category')}:{}};
 
 /* ---------- render ---------- */
@@ -182,15 +189,16 @@ function renderBucket(){
   if(!B){$('bHead').innerHTML='<div class="h"><b>No bucket open</b></div><div style="font-size:12px;color:#bcd3c3;margin-top:6px">Press <b style="color:#e6c167">⇪ Create bulk out</b> when a courier pickup arrives. You can also just scan: a bucket opens by itself.</div>';
     $('c2').innerHTML='<div class="empty"><div style="font-size:46px">▥</div>Scan a label to start.</div>';$('c2f').innerHTML='';$('c2n').textContent='0 boxes';return}
   $('bulkOpen').textContent='● Bulk out #'+B.no+' open';
-  const orders={};B.items.forEach(i=>{(orders[i.orderid]=orders[i.orderid]||{...i,n:0,warn:false}).n++;if(!i.ok)orders[i.orderid].warn=true});
+  const chk=B.items.filter(i=>i.checking);const orders={};B.items.filter(i=>!i.checking).forEach(i=>{(orders[i.orderid]=orders[i.orderid]||{...i,n:0,warn:false}).n++;if(!i.ok)orders[i.orderid].warn=true});
   const warn=Object.values(orders).filter(o=>o.warn);
   $('c2n').textContent=B.items.length+' boxes';
   $('bHead').innerHTML=`<div class="h"><b>Bucket #${B.no}</b><span style="font-size:12px;color:#bcd3c3">started ${hm(B.started)}</span><span class="lock"${B.courier?'':' style="background:#2c5a41;color:#e6c167"'}>Courier: ${B.courier?esc(B.courier)+' (from first scan)':'set by first scan'}</span></div><div class="big"><div><b>${Object.keys(orders).length}</b>orders</div><div><b>${B.items.length}</b>boxes</div><div><b>${warn.length}</b>needs approval</div></div>`;
   let h=warn.map(o=>`<div class="warn"><div class="t">⚠ Different courier scanned: ${esc(o.orderid)} is ${esc(o.courier||'no courier')}</div><div class="d">This bucket is ${esc(B.courier)}. ${esc(o.company||o.name)} · ${esc(o.city)} · ${o.n} box${o.n>1?'es':''}. Approve only if this box really goes with this pickup.</div><button class="btn gold" data-ap="${esc(o.orderid)}">✓ Approve and add</button> <button class="btn ghost" data-rmo="${esc(o.orderid)}">✕ Remove from bucket</button></div>`).join('');
   const ok=Object.values(orders).filter(o=>!o.warn);
   h+=ok.map(o=>`<div class="row"><span class="ok">✓</span><div><div class="o">${esc(o.orderid)} ${cr(o.courier)}${o.approved?' <span class="lvl">approved</span>':''}</div><div class="m">${esc(o.company||o.name)} · ${esc(o.city)}${o.awb?' · AWB '+esc(o.awb):''}</div></div><div class="r">${o.n} / ${o.total}${o.n<o.total?'<div class="m" style="color:#d4892a">'+(o.total-o.n)+' box'+(o.total-o.n>1?'es':'')+' not scanned</div>':''}</div><button class="rm" title="Remove" data-rmo="${esc(o.orderid)}">✕</button></div>`).join('');
+  h=chk.map(i=>`<div class="row"><span class="ok" style="background:#fff1dc;color:#d4892a">…</span><div><div class="o">${esc(i.code)}</div><div class="m">Checking with the sheet…</div></div></div>`).join('')+h;
   $('c2').innerHTML=h||'<div class="empty"><div style="font-size:46px">▥</div><b style="color:#123524;font-size:16px">Bucket is open. Start scanning boxes.</b><br>The first box sets the courier for this bucket.</div>';
-  $('c2f').innerHTML=`<button class="btn ghost" id="clr">✕ ${B.items.length?'Clear bucket':'Cancel bucket'}</button><span style="font-size:12px;color:#678">Dispatch time is saved automatically</span><button class="btn green" id="go" style="margin-left:auto;font-size:14px;padding:12px 20px" ${!B.items.length||warn.length?'disabled':''}>🚚 Mark ${B.items.length} box${B.items.length===1?'':'es'} dispatched</button>`;
+  $('c2f').innerHTML=`<button class="btn ghost" id="clr">✕ ${B.items.length?'Clear bucket':'Cancel bucket'}</button><span style="font-size:12px;color:#678">Dispatch time is saved automatically</span><button class="btn green" id="go" style="margin-left:auto;font-size:14px;padding:12px 20px" ${!B.items.length||warn.length||chk.length?'disabled':''}>🚚 Mark ${B.items.length} box${B.items.length===1?'':'es'} dispatched</button>`;
 }
 function renderC3(earlier){
   const part=PEND.filter(p=>/partly/i.test(p.status));
@@ -221,31 +229,35 @@ function save(){st.set('gb.bucket',BUCKET)}
 async function scan(raw){
   const code=String(raw||'').trim().replace(/\s+/g,'');$('code').value='';
   if(!code)return;if(!GUARD){askGuard();return}
-  const now=Date.now();if(code.toLowerCase()===lastCode&&now-lastAt<900)return;lastCode=code.toLowerCase();lastAt=now;
+  const now=Date.now();if(code.toLowerCase()===lastCode&&now-lastAt<600)return;lastCode=code.toLowerCase();lastAt=now;
   if(!BUCKET)openBucket();
-  $('scanSt').textContent='● Finding '+code+'…';$('scanSt').style.color='#d4892a';
-  let d;
-  try{d=await getJ('action=gateorder&code='+encodeURIComponent(code))}
-  catch(e){toast('t-bad','⚠ Could not check '+esc(code)+': '+esc(e.message==='Failed to fetch'?'no internet':e.message)+'. Scan again.');beep('bad');scanReady();return}
-  scanReady();
-  if(!d.found){toast('t-unk','? '+esc(code)+' not found in the Label Log · check the label or call Logistics',6000);beep('bad');return}
-  const o=d.order,sc=String(d.scanned||code).toLowerCase();
-  const inB=b=>BUCKET.items.some(i=>i.orderid===o.orderid&&i.box===b.box);
-  const own=d.boxes.filter(b=>(b.awb&&b.awb.toLowerCase()===sc)||(b.code&&b.code.toLowerCase()===sc&&d.boxes.length>1));
-  const exact=own.length===1?own[0]:null;
-  const target=exact&&!exact.out&&!inB(exact)?exact:(!exact?d.boxes.find(b=>!b.out&&!inB(b)):null);
-  if(!target){
-    const t=exact||d.boxes.find(b=>inB(b))||d.boxes[0];
-    if(inB(t)&&!t.out){toast('t-dup','↺ '+esc(o.orderid)+' box '+t.box+' is already in this bucket (not counted again)');beep('warn')}
-    else{toast('t-bad','⛔ '+esc(o.orderid)+' already OUT'+(t.outAt?' · '+esc(t.outAt):'')+(t.outBy?' · by '+esc(t.outBy):'')+'. Check for a duplicate label.',7000);beep('bad')}
-    return}
-  const info=coInfo(o.orderid);
-  if(!BUCKET.courier&&!BUCKET.items.length)BUCKET.courier=o.courier||'';
-  const same=!BUCKET.courier||cnorm(o.courier)===cnorm(BUCKET.courier);
-  const prevApproved=BUCKET.items.some(i=>i.orderid===o.orderid&&i.approved);
-  BUCKET.items.unshift({code:target.code,orderid:o.orderid,box:target.box,total:d.boxes.length,awb:target.awb||'',name:o.name,company:info.company||o.name,city:o.city,courier:o.courier,porter:!!o.porter,veh:o.veh||'',ok:same||prevApproved,approved:prevApproved,at:Date.now()});
+  const hit=IDX.get(code.toUpperCase());
+  if(hit)return addLocal(hit,code);
+  // not in the loaded list (label printed in the last minute?): check with the sheet in the background, keep scanning
+  const tmp={code,orderid:code,box:0,total:1,checking:true,ok:false,at:Date.now(),courier:'',city:'',company:'Checking…'};
+  BUCKET.items.unshift(tmp);save();render();toast('t-dup','… '+esc(code)+' not in the loaded list, checking with the sheet. Keep scanning.',3500);
+  try{const d=await getJ('action=gateorder&code='+encodeURIComponent(code));BUCKET&&(BUCKET.items=BUCKET.items.filter(i=>i!==tmp));
+    if(!d.found){save();render();toast('t-unk','? '+esc(code)+' not found in the Label Log · check the label or call Logistics',6000);beep('bad');return}
+    load();const o=d.order;const out=d.boxes.filter(b=>b.out).length;
+    return addLocal({o:{orderid:o.orderid,name:o.name,company:o.name,city:o.city,courier:o.courier,total:d.boxes.length,status:out>=d.boxes.length?'Dispatched':out?'Partly out ('+out+' of '+d.boxes.length+')':'Ready',veh:o.veh||'',awbs:d.boxes.map(b=>b.awb).filter(Boolean)}},code)}
+  catch(e){if(BUCKET)BUCKET.items=BUCKET.items.filter(i=>i!==tmp);save();render();toast('t-bad','⚠ Could not check '+esc(code)+': '+esc(e.message==='Failed to fetch'?'no internet':e.message)+'. Scan again.');beep('bad')}
+}
+function addLocal(hit,code){
+  const o=hit.o,total=o.total,outN=/^dispatched/i.test(o.status)?total:partOut(o.status);
+  const mine=BUCKET.items.filter(i=>i.orderid===o.orderid);
+  let box,bcode;
+  if(hit.box){box=hit.box;bcode=hit.awb;
+    if(mine.some(i=>i.box===box)){toast('t-dup','↺ '+esc(o.orderid)+' box '+box+' is already in this bucket (not counted again)');beep('warn');return}}
+  else{if(outN+mine.length>=total){
+      if(mine.length&&outN<total){toast('t-dup','↺ All '+total+' box'+(total>1?'es':'')+' of '+esc(o.orderid)+' are already in this bucket (not counted again)');beep('warn')}
+      else{toast('t-bad','⛔ '+esc(o.orderid)+' already OUT ('+esc(o.status||'Dispatched')+'). Check for a duplicate label.',7000);beep('bad')}
+      return}
+    box=outN+mine.length+1;bcode=o.awbs.length>1?o.awbs[box-1]||o.orderid:o.orderid}
+  if(!BUCKET.courier&&!BUCKET.items.filter(i=>!i.checking).length)BUCKET.courier=o.courier||'';
+  const same=!BUCKET.courier||cnorm(o.courier)===cnorm(BUCKET.courier),prev=mine.some(i=>i.approved);
+  BUCKET.items.unshift({code:bcode,orderid:o.orderid,box,total,awb:hit.awb||o.awbs[0]||'',name:o.name,company:o.company,city:o.city,courier:o.courier,porter:/porter/i.test(o.courier),veh:o.veh||'',ok:same||prev,approved:prev,at:Date.now()});
   save();render();
-  if(same||prevApproved){toast('t-ok','✓ '+esc(o.orderid)+' added · '+esc(info.company||o.name)+' · '+esc(o.city)+' · '+esc(o.courier||'')+' · box '+target.box+' of '+d.boxes.length,3500);beep('ok')}
+  if(same||prev){toast('t-ok','✓ '+esc(o.orderid)+' added · '+esc(o.company)+' · '+esc(o.city)+' · '+esc(o.courier||'')+' · box '+box+' of '+total,2500);beep('ok')}
   else{toast('t-dup','⚠ '+esc(o.orderid)+' is '+esc(o.courier||'no courier')+', bucket is '+esc(BUCKET.courier)+': approve or remove',6000);beep('warn')}
 }
 function scanReady(){$('scanSt').textContent='● Scanner ready';$('scanSt').style.color='#1b7a3d'}
@@ -304,9 +316,10 @@ async function doDispatch(){
   SENDING=true;$('my').disabled=true;$('mx').disabled=true;$('my').textContent='Sending…';
   const items=B.items.slice().reverse(),results=[];
   try{
-    for(let i=0;i<items.length;i+=25){const part=items.slice(i,i+25);
+    const parts=[];for(let i=0;i<items.length;i+=25)parts.push(items.slice(i,i+25));
+    await Promise.all(parts.map(async part=>{
       const d=await getJ('action=gatebatch&codes='+encodeURIComponent(part.map(b=>b.code).join('\n'))+'&by='+encodeURIComponent(GUARD.name+' · '+GUARD.gate+(pickBy?' · pickup: '+pickBy:''))+'&dev='+encodeURIComponent(DEVICE));
-      results.push(...(d.results||[]));part.forEach(p=>p.sent=true);save()}
+      results.push(...(d.results||[]));part.forEach(p=>p.sent=true);save()}))
   }catch(e){SENDING=false;B.items=B.items.filter(x=>!x.sent);save();$('mErr').textContent=(results.length?results.length+' sent, the rest are still in the bucket. ':'Nothing was sent. The boxes are safe in the bucket. ')+'Check the internet and press Confirm again.';$('my').disabled=false;$('mx').disabled=false;$('my').textContent='✓ Confirm dispatch';render();return}
   if(veh){const ids=[...new Set(items.filter(i=>i.porter||/porter/i.test(i.courier)).map(i=>i.orderid))];
     for(const id of ids){try{await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'pt',op:'set',id,vehSet:true,veh,via:'Security gate · '+GUARD.name})})}catch(e){}}}
