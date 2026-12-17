@@ -78,6 +78,8 @@ html,body{height:100%}body{font-family:"Segoe UI",Inter,Arial,sans-serif;backgro
   <span class="btn" id="bulkOpen" hidden style="background:#2c5a41;color:#e6c167"></span>
   <div class="guard"><b id="gName">-</b><span id="clock"></span> · <span class="netdot" id="dot"></span><span id="upd">Loading…</span> · <a href="#" id="chg" style="color:#e6c167">change</a></div>
 </div>
+<div id="dlBan" style="display:flex;align-items:center;gap:12px;background:#c9a24a;color:#1b1406;padding:8px 22px;font-weight:700;font-size:13.5px">⬇ <span><b>Slow internet at the gate?</b> Install the <b>BoxUp Gate desktop app</b>: works offline, saves orders on the PC (C:\BoxUp Gate), uploads dispatches later with the real time, and shows Windows notifications.</span><a href="../download/BoxUp-Gate-Setup.exe" download style="margin-left:auto;background:#123524;color:#fff;border-radius:8px;padding:7px 14px;text-decoration:none">Download app (77 MB)</a><a href="#" onclick="this.parentNode.remove();try{localStorage.setItem('gb.noban','1')}catch(e){};return false" style="color:#1b1406">✕</a></div>
+<script>try{if(localStorage.getItem('gb.noban'))document.getElementById('dlBan').remove()}catch(e){}</script>
 <div class="err" id="err" hidden></div>
 <div class="kpis">
   <div class="k"><div class="l">Printed today</div><div class="v" id="kP">-</div><div class="s" id="kPs"></div></div>
