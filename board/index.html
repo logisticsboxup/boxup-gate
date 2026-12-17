@@ -1,0 +1,340 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gate Dispatch Board · BoxUp</title><link rel="icon" href="../icon-192.png"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}body{font-family:"Segoe UI",Inter,Arial,sans-serif;background:#eef2ee;color:#16241b;font-size:13px;display:flex;flex-direction:column;overflow:hidden}
+.top{display:flex;align-items:center;gap:16px;padding:12px 22px;background:#123524;color:#fff}
+.logo{width:40px;height:40px;border-radius:10px;background:#c9a24a;display:grid;place-items:center;font-size:20px;color:#123524;font-weight:900}
+.top h1{font-size:20px}.top small{display:block;font-size:11px;letter-spacing:.12em;color:#c9a24a;font-weight:700}
+.scan{flex:1;display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:6px 6px 6px 14px;margin:0 20px;box-shadow:0 0 0 3px #c9a24a}
+.scan input{flex:1;border:0;font-size:20px;font-weight:700;outline:none;letter-spacing:.04em;color:#123524}
+.scan .ic{font-size:22px}.scan .st{font-size:12px;color:#1b7a3d;font-weight:700;white-space:nowrap}
+.btn{border:0;border-radius:9px;padding:10px 16px;font-weight:800;font-size:13px;cursor:pointer}
+.gold{background:#c9a24a;color:#1b1406}.green{background:#1b7a3d;color:#fff}.ghost{background:#fff;border:1px solid #cfd8cf;color:#123524}
+.guard{text-align:right;font-size:12px;color:#cfe3d4}.guard b{display:block;color:#fff;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;padding:12px 22px 0}
+.k{background:#fff;border-radius:12px;padding:10px 14px;border-bottom:4px solid #1b7a3d}
+.k .l{font-size:11px;font-weight:800;letter-spacing:.06em;color:#567;text-transform:uppercase}.k .v{font-size:26px;font-weight:800}.k .s{font-size:11px;color:#789}
+.k.r{border-color:#c0392b;background:#fff6f5}.k.r .v{color:#c0392b}.k.a{border-color:#d4892a}.k.p{border-color:#7b4bc4}
+.pend{margin:10px 22px 0;background:#fff6f5;border:1px solid #f1c4bd;border-radius:12px;padding:8px 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pend b.t{color:#a52a1c;margin-right:6px}
+.chip{background:#fff;border:1px solid #f1c4bd;border-radius:20px;padding:4px 11px;font-weight:700;font-size:12.5px}.chip i{font-style:normal;color:#c0392b;margin-left:4px}
+.cols{display:grid;grid-template-columns:1fr 1.25fr 1fr 0.85fr;gap:14px;padding:12px 22px;flex:1;min-height:0}
+.col{background:#fff;border-radius:14px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.ch{padding:12px 14px;border-bottom:1px solid #e5ebe5;display:flex;align-items:center;gap:8px}
+.ch h2{font-size:15px}.ch .n{background:#e8f3ec;color:#1b7a3d;font-weight:800;border-radius:20px;padding:2px 9px;font-size:12px}
+.ch .sub{margin-left:auto;font-size:11.5px;color:#789}
+.body{padding:10px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:8px;min-height:0}
+.card{border:1px solid #e3e9e3;border-radius:10px;padding:9px 11px;display:grid;grid-template-columns:1fr auto;gap:2px 8px}
+.card .o{font-weight:800;font-size:14px}.card .m{font-size:11.5px;color:#678}
+.cr{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:1px 7px;background:#eaf0fb;color:#1f4f9c}
+.cr.mx{background:#fdeee0;color:#9a4d0b}.cr.po{background:#efe8fb;color:#5b2ea6}.cr.sa{background:#e8f6ee;color:#1b6b3a}
+.bx{text-align:right;font-weight:800;font-size:18px}.bx small{display:block;font-size:10.5px;color:#789;font-weight:600}
+.prog{grid-column:1/-1;height:5px;background:#eef2ee;border-radius:4px;overflow:hidden;margin-top:4px}.prog i{display:block;height:100%;background:#1b7a3d}
+.bucket{background:#123524;color:#fff;margin:10px;border-radius:12px;padding:12px 14px}
+.bucket .h{display:flex;align-items:center;gap:10px}.bucket .h b{font-size:16px}
+.bucket .big{display:flex;gap:22px;margin-top:8px}.bucket .big div{font-size:11px;color:#bcd3c3}.bucket .big b{display:block;font-size:24px;color:#fff}
+.lock{margin-left:auto;background:#c9a24a;color:#1b1406;font-weight:800;border-radius:20px;padding:3px 10px;font-size:12px}
+.row{display:flex;align-items:center;gap:10px;border-bottom:1px dashed #e1e8e1;padding:7px 4px}
+.row .ok{width:22px;height:22px;border-radius:50%;background:#e2f3e7;color:#1b7a3d;display:grid;place-items:center;font-weight:900;font-size:12px}
+.row .o{font-weight:800}.row .m{font-size:11.5px;color:#678}.row .r{margin-left:auto;text-align:right;font-weight:800}
+.warn{border:2px solid #d4892a;background:#fff8ec;border-radius:12px;padding:10px 12px}
+.warn .t{font-weight:800;color:#8a4a06;font-size:13.5px}.warn .d{font-size:12px;color:#6b4a1a;margin:3px 0 8px}
+.foot{border-top:1px solid #e5ebe5;padding:10px;display:flex;gap:8px;align-items:center}
+.tabs{display:flex;gap:6px;padding:8px 10px 0}.tab{border:1px solid #d6ded6;border-radius:20px;padding:4px 11px;font-weight:700;font-size:12px}.tab.on{background:#a52a1c;color:#fff;border-color:#a52a1c}
+.age{font-size:11px;font-weight:800;color:#c0392b}
+.rto{border-left:4px solid #7b4bc4}
+.batch{border:1px solid #e3e9e3;border-radius:10px;padding:9px 11px}
+.batch .o{font-weight:800}.batch .m{font-size:11.5px;color:#678}
+.tag{position:absolute;background:#c9a24a;color:#1b1406;font-weight:900;font-size:13px;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;box-shadow:0 2px 6px #0004}
+.ov{position:fixed;inset:0;background:rgba(10,25,17,.55);display:grid;place-items:center;z-index:50}
+.md{background:#fff;border-radius:16px;width:620px;box-shadow:0 20px 60px #0006;overflow:hidden}
+.md .mh{background:#123524;color:#fff;padding:16px 20px;font-size:18px;font-weight:800;display:flex;align-items:center;gap:10px}
+.md .mb{padding:18px 20px;font-size:14px}
+.md .mf{padding:14px 20px;border-top:1px solid #e5ebe5;display:flex;gap:10px;justify-content:flex-end;background:#f7f9f7}
+.md table{width:100%;border-collapse:collapse;margin-top:8px}.md td,.md th{padding:7px 6px;border-bottom:1px solid #eef2ee;text-align:left;font-size:13px}.md th{font-size:11px;color:#678;text-transform:uppercase}
+.fld{margin-top:12px}.fld label{font-size:12px;font-weight:800;color:#456;display:block;margin-bottom:4px}.fld input,.fld select{width:100%;border:1.5px solid #cfd8cf;border-radius:9px;padding:10px 12px;font-size:15px;font-weight:700}
+.toast{position:fixed;top:78px;left:50%;transform:translateX(-50%);z-index:60;border-radius:12px;padding:12px 18px;font-weight:800;font-size:15px;box-shadow:0 8px 24px #0003;display:flex;gap:10px;align-items:center}
+.t-unk{background:#5b636b;color:#fff}.t-ok{background:#1b7a3d;color:#fff}.t-dup{background:#d4892a;color:#fff}.t-bad{background:#c0392b;color:#fff}
+.hl{outline:4px solid #c9a24a;outline-offset:3px;border-radius:14px}
+.callout{position:fixed;z-index:70;background:#c9a24a;color:#1b1406;font-weight:800;font-size:13px;border-radius:10px;padding:8px 12px;box-shadow:0 6px 18px #0004;max-width:300px}
+
+[hidden]{display:none!important}
+.card{cursor:default}.chip{cursor:pointer}.chip.on{background:#a52a1c;color:#fff}.chip.on i{color:#fff}
+.tab{cursor:pointer;background:#fff}.empty{text-align:center;color:#789;padding:30px 10px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.rm{border:0;background:none;color:#a52a1c;font-weight:800;cursor:pointer;font-size:14px;margin-left:6px}
+.toasts{position:fixed;top:78px;left:50%;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toasts .toast{position:static;transform:none}
+.err{margin:10px 22px 0;background:#fdecea;border:1px solid #f1c4bd;color:#a52a1c;border-radius:10px;padding:8px 12px;font-weight:700}
+.batch{cursor:pointer}.lvl{font-size:11px;color:#789}
+.netdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7CDB98;margin-right:5px}
+#print{display:none}
+@media print{body>*:not(#print){display:none!important}#print{display:block!important;font-family:Arial;padding:10mm;color:#000}#print table{width:100%;border-collapse:collapse}#print td,#print th{border:1px solid #999;padding:5px 6px;font-size:12px;text-align:left}}
+</style></head><body>
+<div class="top">
+  <div class="logo">⛨</div>
+  <div><small>BOXUP · SECURITY GATE</small><h1>Gate Dispatch Board</h1></div>
+  <div class="scan"><span class="ic">▥</span><input id="code" autocomplete="off" spellcheck="false" placeholder="Scan Order ID / AWB…"><span class="st" id="scanSt">● Scanner ready</span><button class="btn green" id="addBtn">Add ↵</button></div>
+  <button class="btn gold" id="newBulk">⇪ Create bulk out</button>
+  <span class="btn" id="bulkOpen" hidden style="background:#2c5a41;color:#e6c167"></span>
+  <div class="guard"><b id="gName">-</b><span id="clock"></span> · <span class="netdot" id="dot"></span><span id="upd">Loading…</span> · <a href="#" id="chg" style="color:#e6c167">change</a></div>
+</div>
+<div class="err" id="err" hidden></div>
+<div class="kpis">
+  <div class="k"><div class="l">Printed today</div><div class="v" id="kP">-</div><div class="s" id="kPs"></div></div>
+  <div class="k"><div class="l">In bucket now</div><div class="v" id="kB">0</div><div class="s" id="kBs">no bucket open</div></div>
+  <div class="k"><div class="l">Dispatched today</div><div class="v" id="kD">-</div><div class="s" id="kDs"></div></div>
+  <div class="k a"><div class="l">Still inside (today)</div><div class="v" id="kI">-</div><div class="s">boxes waiting for pickup</div></div>
+  <div class="k r"><div class="l">Pending (earlier days)</div><div class="v" id="kE">-</div><div class="s">boxes printed earlier, not out</div></div>
+  <div class="k p"><div class="l">RTO coming back</div><div class="v" id="kR">-</div><div class="s">last 30 days</div></div>
+</div>
+<div class="pend" id="pend"><b class="t">⚠ Pending boxes by courier</b><span id="pendChips"></span><span style="margin-left:auto;font-size:11.5px;color:#a52a1c">Click a courier to see its boxes in column 3</span></div>
+<div class="cols">
+ <div class="col">
+  <div class="ch"><h2>① New labels printed</h2><span class="n" id="c1n">0</span><span class="sub">Today · newest first</span></div>
+  <div class="body" id="c1"></div>
+ </div>
+ <div class="col" id="col2">
+  <div class="ch"><h2>② Scanned · bulk out bucket</h2><span class="n" id="c2n">0 boxes</span><span class="sub">Scan only, details fill by itself</span></div>
+  <div class="bucket" id="bHead"></div>
+  <div class="body" id="c2" style="padding-top:0"></div>
+  <div class="foot" id="c2f"></div>
+ </div>
+ <div class="col" id="col3">
+  <div class="ch"><h2>③ Pending &amp; RTO</h2><span class="n" id="c3n" style="background:#fdecea;color:#a52a1c">0</span><span class="sub" id="c3sub">Needs attention</span></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="body" id="c3"></div>
+ </div>
+ <div class="col">
+  <div class="ch"><h2>④ Dispatched today</h2><span class="n" id="c4n">0 boxes</span></div>
+  <div class="body" id="c4"></div>
+ </div>
+</div>
+<div class="toasts" id="toasts"></div>
+<div class="ov" id="ov" hidden><div class="md" id="md"></div></div>
+<div id="print"></div>
+
+<script>const API='https://script.google.com/macros/s/AKfycbxkWlpzmubWJwgFQF7cCDAegDHDFpst-j2AnoLVrk3rVnZL9CuOukEIC_GR43gUlL7e/exec';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const st={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const todayKey=()=>{const d=new Date();return String(d.getDate()).padStart(2,'0')+'-'+MON[d.getMonth()]+'-'+d.getFullYear()};
+const DEVICE=st.get('gb.dev','')||(()=>{const v='GB-'+Math.random().toString(36).slice(2,7).toUpperCase();st.set('gb.dev',v);return v})();
+let GUARD=st.get('gb.guard',null);          // {name, gate}
+let BUCKET=st.get('gb.bucket',null);        // {no, started, courier, items:[{code,orderid,box,total,awb,name,company,city,courier,ok}]}
+let HIST=st.get('gb.hist',[]).filter(h=>h.day===todayKey());
+let ROWS=[], H={}, PEND=[], RTO=[], TODAY=[], DISP=[], TAB='pend', CFILT='';
+
+/* ---------- helpers ---------- */
+const cnorm=c=>String(c||'').toLowerCase().replace(/^shiprocket\s*·\s*/,'').replace(/[^a-z]/g,'');
+function crCls(c){c=cnorm(c);return /mark/.test(c)?'mx':/porter/.test(c)?'po':/anjani/.test(c)?'sa':''}
+const cr=c=>`<span class="cr ${crCls(c)}">${esc(c||'No courier')}</span>`;
+function beep(kind){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=kind==='ok'?880:kind==='warn'?520:240;g.gain.value=.15;o.start();o.stop(a.currentTime+(kind==='ok'?.12:.35))}catch(e){}}
+function toast(cls,html,ms){const t=document.createElement('div');t.className='toast '+cls;t.innerHTML=html;$('toasts').prepend(t);setTimeout(()=>t.remove(),ms||4500);while($('toasts').children.length>3)$('toasts').lastChild.remove()}
+function modal(html){$('md').innerHTML=html;$('ov').hidden=false}
+function closeModal(){$('ov').hidden=true;$('md').innerHTML='';focusCode()}
+function focusCode(){if($('ov').hidden)setTimeout(()=>$('code').focus(),30)}
+const g=(r,n)=>r[H[n]]==null?'':String(r[H[n]]);
+function parseLogged(s){const m=String(s).match(/(\d{1,2})-(\w{3})-(\d{4})\s*(\d{1,2})?:?(\d{2})?/);if(!m)return 0;return new Date(+m[3],MON.indexOf(m[2]),+m[1],+(m[4]||0),+(m[5]||0)).getTime()}
+const hm=t=>new Date(t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
+function partOut(s){const m=String(s).match(/(\d+)\s*of\s*(\d+)/);return m?+m[1]:0}
+
+/* ---------- data ---------- */
+async function getJ(q){const r=await fetch(API+'?'+q+'&t='+Date.now());let d=null;try{d=await r.json()}catch(e){}if(!d||d.ok===undefined)throw new Error('The Google Sheet script did not answer.');if(!d.ok)throw new Error(d.error||'Sheet error');return d}
+async function load(){
+  try{
+    const [s,gs]=await Promise.all([getJ('action=sales'),getJ('action=gatesummary')]);
+    H={};s.headers.forEach((h,i)=>H[h]=i);ROWS=s.rows;PEND=gs.pendingAll||[];
+    const tk=todayKey(),now=Date.now(),D30=30*864e5;
+    TODAY=ROWS.filter(r=>g(r,'Logged at').startsWith(tk)).map(r=>({orderid:g(r,'Order ID'),company:g(r,'Company')||g(r,'Name'),name:g(r,'Name'),city:g(r,'City'),courier:g(r,'Courier'),boxes:+g(r,'Total Boxes')||1,st:g(r,'Dispatch Status'),t:parseLogged(g(r,'Logged at'))})).sort((a,b)=>b.t-a.t);
+    DISP=ROWS.filter(r=>g(r,'Dispatch Date')===tk&&/dispatch|partly/i.test(g(r,'Dispatch Status'))).map(r=>({orderid:g(r,'Order ID'),courier:g(r,'Courier'),boxes:/partly/i.test(g(r,'Dispatch Status'))?partOut(g(r,'Dispatch Status')):(+g(r,'Total Boxes')||1)}));
+    RTO=ROWS.filter(r=>/rto|return/i.test(g(r,'Partner Status')+' '+g(r,'Delivery Status')+' '+g(r,'Order Status'))&&!/deliver/i.test(g(r,'Order Status'))&&now-parseLogged(g(r,'Logged at'))<D30*2).map(r=>({orderid:g(r,'Order ID'),company:g(r,'Company')||g(r,'Name'),city:g(r,'City'),courier:g(r,'Courier'),boxes:+g(r,'Total Boxes')||1,t:parseLogged(g(r,'Logged at'))})).filter(o=>now-o.t<D30).sort((a,b)=>b.t-a.t);
+    $('err').hidden=true;$('dot').style.background='#7CDB98';$('upd').textContent='Live · '+hm(Date.now());
+  }catch(e){$('dot').style.background='#F0A35E';$('upd').textContent='Not updated';$('err').hidden=false;$('err').textContent=(e.message==='Failed to fetch'?'Could not reach the Google Sheet. Check the internet.':e.message)+' Scanning still works; the board refreshes every minute.'}
+  render();
+}
+const coInfo=id=>{const r=ROWS.find(x=>g(x,'Order ID')===id);return r?{company:g(r,'Company')||g(r,'Name'),cat:g(r,'Category')}:{}};
+
+/* ---------- render ---------- */
+function render(){
+  const tk=todayKey(),inB=BUCKET?BUCKET.items.length:0;
+  const bCount=id=>BUCKET?BUCKET.items.filter(i=>i.orderid===id).length:0;
+  // KPIs
+  const pBoxes=TODAY.reduce((a,o)=>a+o.boxes,0);$('kP').textContent=TODAY.length;$('kPs').textContent='orders · '+pBoxes+' boxes';
+  $('kB').textContent=inB;$('kBs').textContent=BUCKET?`boxes · ${new Set(BUCKET.items.map(i=>i.orderid)).size} orders · ${BUCKET.courier||'courier not set'}`:'no bucket open';
+  const dB=DISP.reduce((a,o)=>a+o.boxes,0);$('kD').textContent=dB;$('kDs').textContent='boxes · '+DISP.length+' orders';
+  const earlier=PEND.filter(p=>!TODAY.some(t=>t.orderid===p.orderid));
+  const inside=TODAY.filter(o=>!/^dispatched/i.test(o.st)).reduce((a,o)=>a+o.boxes-partOut(o.st),0);$('kI').textContent=inside;
+  const eBoxes=earlier.reduce((a,p)=>a+(+p.boxes||1)-partOut(p.status),0);$('kE').textContent=eBoxes;$('kR').textContent=RTO.length;
+  // pending chips
+  const byC={};earlier.forEach(p=>{const c=p.courier||'No courier yet';byC[c]=(byC[c]||0)+(+p.boxes||1)-partOut(p.status)});
+  $('pendChips').innerHTML=Object.keys(byC).sort((a,b)=>byC[b]-byC[a]).map(c=>`<span class="chip${CFILT===c?' on':''}" data-c="${esc(c)}">${esc(c)}<i>${byC[c]}</i></span>`).join(' ');
+  $('pend').hidden=!earlier.length;
+  // col 1
+  $('c1n').textContent=TODAY.length;
+  $('c1').innerHTML=TODAY.length?TODAY.map(o=>{const out=/^dispatched/i.test(o.st)?o.boxes:partOut(o.st),b=bCount(o.orderid),pc=Math.min(100,(out+b)/o.boxes*100);
+    return `<div class="card"><div><div class="o">${esc(o.orderid)}</div><div class="m">${esc(o.company)} · ${esc(o.city)} · ${hm(o.t)}</div>${cr(o.courier)}</div><div class="bx">${o.boxes}<small>${out>=o.boxes?'✓ out':b?b+' of '+o.boxes+' in bucket':out?out+' of '+o.boxes+' out':o.boxes>1?'boxes':'box'}</small></div><div class="prog"><i style="width:${pc}%;${out>=o.boxes?'':'background:'+(b?'#c9a24a':'#1b7a3d')}"></i></div></div>`}).join(''):'<div class="empty">No labels printed today yet.</div>';
+  renderBucket();renderC3(earlier);renderC4();
+}
+function renderBucket(){
+  const B=BUCKET;
+  $('newBulk').hidden=!!B;$('bulkOpen').hidden=!B;
+  if(!B){$('bHead').innerHTML='<div class="h"><b>No bucket open</b></div><div style="font-size:12px;color:#bcd3c3;margin-top:6px">Press <b style="color:#e6c167">⇪ Create bulk out</b> when a courier pickup arrives. You can also just scan: a bucket opens by itself.</div>';
+    $('c2').innerHTML='<div class="empty"><div style="font-size:46px">▥</div>Scan a label to start.</div>';$('c2f').innerHTML='';$('c2n').textContent='0 boxes';return}
+  $('bulkOpen').textContent='● Bulk out #'+B.no+' open';
+  const orders={};B.items.forEach(i=>{(orders[i.orderid]=orders[i.orderid]||{...i,n:0,warn:false}).n++;if(!i.ok)orders[i.orderid].warn=true});
+  const warn=Object.values(orders).filter(o=>o.warn);
+  $('c2n').textContent=B.items.length+' boxes';
+  $('bHead').innerHTML=`<div class="h"><b>Bucket #${B.no}</b><span style="font-size:12px;color:#bcd3c3">started ${hm(B.started)}</span><span class="lock"${B.courier?'':' style="background:#2c5a41;color:#e6c167"'}>Courier: ${B.courier?esc(B.courier)+' (from first scan)':'set by first scan'}</span></div><div class="big"><div><b>${Object.keys(orders).length}</b>orders</div><div><b>${B.items.length}</b>boxes</div><div><b>${warn.length}</b>needs approval</div></div>`;
+  let h=warn.map(o=>`<div class="warn"><div class="t">⚠ Different courier scanned: ${esc(o.orderid)} is ${esc(o.courier||'no courier')}</div><div class="d">This bucket is ${esc(B.courier)}. ${esc(o.company||o.name)} · ${esc(o.city)} · ${o.n} box${o.n>1?'es':''}. Approve only if this box really goes with this pickup.</div><button class="btn gold" data-ap="${esc(o.orderid)}">✓ Approve and add</button> <button class="btn ghost" data-rmo="${esc(o.orderid)}">✕ Remove from bucket</button></div>`).join('');
+  const ok=Object.values(orders).filter(o=>!o.warn);
+  h+=ok.map(o=>`<div class="row"><span class="ok">✓</span><div><div class="o">${esc(o.orderid)} ${cr(o.courier)}${o.approved?' <span class="lvl">approved</span>':''}</div><div class="m">${esc(o.company||o.name)} · ${esc(o.city)}${o.awb?' · AWB '+esc(o.awb):''}</div></div><div class="r">${o.n} / ${o.total}${o.n<o.total?'<div class="m" style="color:#d4892a">'+(o.total-o.n)+' box'+(o.total-o.n>1?'es':'')+' not scanned</div>':''}</div><button class="rm" title="Remove" data-rmo="${esc(o.orderid)}">✕</button></div>`).join('');
+  $('c2').innerHTML=h||'<div class="empty"><div style="font-size:46px">▥</div><b style="color:#123524;font-size:16px">Bucket is open. Start scanning boxes.</b><br>The first box sets the courier for this bucket.</div>';
+  $('c2f').innerHTML=`<button class="btn ghost" id="clr">✕ ${B.items.length?'Clear bucket':'Cancel bucket'}</button><span style="font-size:12px;color:#678">Dispatch time is saved automatically</span><button class="btn green" id="go" style="margin-left:auto;font-size:14px;padding:12px 20px" ${!B.items.length||warn.length?'disabled':''}>🚚 Mark ${B.items.length} box${B.items.length===1?'':'es'} dispatched</button>`;
+}
+function renderC3(earlier){
+  const part=PEND.filter(p=>/partly/i.test(p.status));
+  const tabs=[['pend','Pending',earlier.length],['rto','About to RTO',RTO.length],['part','Partly out',part.length]];
+  $('tabs').innerHTML=tabs.map(t=>`<span class="tab${TAB===t[0]?' on':''}" data-t="${t[0]}">${t[1]} ${t[2]}</span>`).join('');
+  let L=TAB==='rto'?RTO:TAB==='part'?part:earlier;
+  if(TAB==='pend'&&CFILT)L=L.filter(p=>(p.courier||'No courier yet')===CFILT);
+  $('c3n').textContent=L.length;$('c3sub').innerHTML=CFILT&&TAB==='pend'?`Filter: ${esc(CFILT)} <a href="#" id="clrF">✕</a>`:'Needs attention';
+  $('col3').classList.toggle('hl',!!CFILT&&TAB==='pend');
+  const now=Date.now();
+  $('c3').innerHTML=L.length?L.slice(0,300).map(p=>{
+    if(TAB==='rto')return `<div class="card rto"><div><div class="o">${esc(p.orderid)} · RTO</div><div class="m">${esc(p.company)} · from ${esc(p.city)}</div>${cr(p.courier)} <span class="age" style="color:#7b4bc4">Scan at gate when it arrives</span></div><div class="bx">${p.boxes}<small>box${p.boxes>1?'es':''}</small></div></div>`;
+    const info=coInfo(p.orderid),days=Math.max(0,Math.floor((now-parseLogged(p.printed.replace(/(\d+) (\w+),?\s*(\d+):(\d+)\s*(AM|PM)?/,(m,d,mo,h,mi)=>d+'-'+mo+'-'+new Date().getFullYear())))/864e5));
+    return `<div class="card"><div><div class="o">${esc(p.orderid)}</div><div class="m">${esc(info.company||p.name)} · ${esc(p.city)} · printed ${esc(p.printed)}</div>${cr(p.courier)} <span class="age">${/partly/i.test(p.status)?esc(p.status):days+' day'+(days===1?'':'s')+' inside'}</span></div><div class="bx">${+p.boxes||1}<small>box${+p.boxes>1?'es':''}</small></div></div>`}).join(''):'<div class="empty">Nothing here. All clear.</div>';
+}
+function renderC4(){
+  const loc=HIST.slice().reverse(),locIds=new Set(HIST.flatMap(h=>h.orders.map(o=>o.orderid)));
+  const other={};DISP.filter(o=>!locIds.has(o.orderid)).forEach(o=>{const c=o.courier||'No courier';(other[c]=other[c]||{n:0,b:0}).n++;other[c].b+=o.boxes});
+  $('c4n').textContent=DISP.reduce((a,o)=>a+o.boxes,0)+' boxes';
+  $('c4').innerHTML=(loc.map((h,i)=>`<div class="batch" data-h="${HIST.length-1-i}"${i===0&&Date.now()-h.at<120000?' style="border:2px solid #1b7a3d;background:#eef8f1"':''}><div class="o">Bulk out #${h.no} · ${esc(h.courier||'Mixed')}</div><div class="m">${hm(h.at)} · ${h.orders.length} orders · ${h.boxes} boxes${h.veh?' · '+esc(h.veh.split(' · ')[0]):''}${h.partly?' · '+h.partly+' partly out':''}</div><div style="margin-top:6px;display:flex;gap:6px"><button class="btn ghost" style="padding:5px 10px;font-size:12px" data-view="${HIST.length-1-i}">View orders</button><button class="btn ghost" style="padding:5px 10px;font-size:12px" data-prn="${HIST.length-1-i}">🖨 Handover sheet</button></div></div>`).join('')
+   +Object.keys(other).map(c=>`<div class="batch" style="cursor:default"><div class="o">${esc(c)} · other dispatches</div><div class="m">${other[c].n} orders · ${other[c].b} boxes (from another device or the office)</div></div>`).join(''))||'<div class="empty">No dispatches yet today.</div>';
+}
+
+/* ---------- scanning ---------- */
+let busyScan=false,lastCode='',lastAt=0;
+function openBucket(){if(BUCKET)return;const n=(st.get('gb.no',{day:'',n:0}));const no=n.day===todayKey()?n.n+1:1;st.set('gb.no',{day:todayKey(),n:no});BUCKET={no,started:Date.now(),courier:'',items:[]};save();render()}
+function save(){st.set('gb.bucket',BUCKET)}
+async function scan(raw){
+  const code=String(raw||'').trim().replace(/\s+/g,'');$('code').value='';
+  if(!code)return;if(!GUARD){askGuard();return}
+  const now=Date.now();if(code.toLowerCase()===lastCode&&now-lastAt<900)return;lastCode=code.toLowerCase();lastAt=now;
+  if(!BUCKET)openBucket();
+  $('scanSt').textContent='● Finding '+code+'…';$('scanSt').style.color='#d4892a';
+  let d;
+  try{d=await getJ('action=gateorder&code='+encodeURIComponent(code))}
+  catch(e){toast('t-bad','⚠ Could not check '+esc(code)+': '+esc(e.message==='Failed to fetch'?'no internet':e.message)+'. Scan again.');beep('bad');scanReady();return}
+  scanReady();
+  if(!d.found){toast('t-unk','? '+esc(code)+' not found in the Label Log · check the label or call Logistics',6000);beep('bad');return}
+  const o=d.order,sc=String(d.scanned||code).toLowerCase();
+  const inB=b=>BUCKET.items.some(i=>i.orderid===o.orderid&&i.box===b.box);
+  const own=d.boxes.filter(b=>(b.awb&&b.awb.toLowerCase()===sc)||(b.code&&b.code.toLowerCase()===sc&&d.boxes.length>1));
+  const exact=own.length===1?own[0]:null;
+  const target=exact&&!exact.out&&!inB(exact)?exact:(!exact?d.boxes.find(b=>!b.out&&!inB(b)):null);
+  if(!target){
+    const t=exact||d.boxes.find(b=>inB(b))||d.boxes[0];
+    if(inB(t)&&!t.out){toast('t-dup','↺ '+esc(o.orderid)+' box '+t.box+' is already in this bucket (not counted again)');beep('warn')}
+    else{toast('t-bad','⛔ '+esc(o.orderid)+' already OUT'+(t.outAt?' · '+esc(t.outAt):'')+(t.outBy?' · by '+esc(t.outBy):'')+'. Check for a duplicate label.',7000);beep('bad')}
+    return}
+  const info=coInfo(o.orderid);
+  if(!BUCKET.courier&&!BUCKET.items.length)BUCKET.courier=o.courier||'';
+  const same=!BUCKET.courier||cnorm(o.courier)===cnorm(BUCKET.courier);
+  const prevApproved=BUCKET.items.some(i=>i.orderid===o.orderid&&i.approved);
+  BUCKET.items.unshift({code:target.code,orderid:o.orderid,box:target.box,total:d.boxes.length,awb:target.awb||'',name:o.name,company:info.company||o.name,city:o.city,courier:o.courier,porter:!!o.porter,veh:o.veh||'',ok:same||prevApproved,approved:prevApproved,at:Date.now()});
+  save();render();
+  if(same||prevApproved){toast('t-ok','✓ '+esc(o.orderid)+' added · '+esc(info.company||o.name)+' · '+esc(o.city)+' · '+esc(o.courier||'')+' · box '+target.box+' of '+d.boxes.length,3500);beep('ok')}
+  else{toast('t-dup','⚠ '+esc(o.orderid)+' is '+esc(o.courier||'no courier')+', bucket is '+esc(BUCKET.courier)+': approve or remove',6000);beep('warn')}
+}
+function scanReady(){$('scanSt').textContent='● Scanner ready';$('scanSt').style.color='#1b7a3d'}
+/* scanner input: Enter / Tab submits; fast typing with no Enter submits after a short pause */
+let keyTimes=[],autoT=null;
+$('code').addEventListener('keydown',e=>{
+  if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();clearTimeout(autoT);keyTimes=[];scan($('code').value);return}
+  if(e.key.length===1){const n=Date.now();keyTimes.push(n);if(keyTimes.length>40)keyTimes.shift()}
+});
+$('code').addEventListener('input',()=>{clearTimeout(autoT);autoT=setTimeout(()=>{const v=$('code').value.trim(),k=keyTimes.slice(-v.length);if(v.length>=5&&k.length>=5&&(k[k.length-1]-k[0])/(k.length-1)<45){keyTimes=[];scan(v)}},300)});
+$('addBtn').onclick=()=>scan($('code').value);
+document.addEventListener('click',e=>{if(!e.target.closest('input,select,textarea,button,a,.md'))focusCode()});
+setInterval(()=>{if($('ov').hidden&&document.activeElement!==$('code')&&!document.activeElement.closest('.md'))$('code').focus()},2500);
+
+/* ---------- bucket actions ---------- */
+$('newBulk').onclick=()=>{openBucket();focusCode()};
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-ap],[data-rmo],[data-c],[data-t],[data-view],[data-prn],#clr,#go,#clrF,#chg');if(!t)return;
+  if(t.id==='chg'){e.preventDefault();askGuard();return}
+  if(t.id==='clrF'){e.preventDefault();CFILT='';render();return}
+  if(t.dataset.ap){BUCKET.items.forEach(i=>{if(i.orderid===t.dataset.ap){i.ok=true;i.approved=true}});save();render();toast('t-ok','✓ '+esc(t.dataset.ap)+' approved for this pickup');focusCode()}
+  else if(t.dataset.rmo){BUCKET.items=BUCKET.items.filter(i=>i.orderid!==t.dataset.rmo);if(!BUCKET.items.length)BUCKET.courier='';save();render();focusCode()}
+  else if(t.dataset.c!=null){CFILT=CFILT===t.dataset.c?'':t.dataset.c;TAB='pend';render()}
+  else if(t.dataset.t){TAB=t.dataset.t;render()}
+  else if(t.dataset.view!=null)viewHist(HIST[+t.dataset.view]);
+  else if(t.dataset.prn!=null)printHist(HIST[+t.dataset.prn]);
+  else if(t.id==='clr'){if(!BUCKET.items.length||confirmClear())return}
+  else if(t.id==='go')askDispatch();
+});
+function confirmClear(){modal(`<div class="mh">✕ Clear bucket #${BUCKET.no}?</div><div class="mb">${BUCKET.items.length} scanned box${BUCKET.items.length>1?'es':''} will be removed from the bucket. Nothing is sent to the system.</div><div class="mf"><button class="btn ghost" id="mx">Back</button><button class="btn" style="background:#a52a1c;color:#fff" id="my">Clear bucket</button></div>`);$('mx').onclick=closeModal;$('my').onclick=()=>{BUCKET=null;save();closeModal();render()};return true}
+$('ov').addEventListener('click',e=>{if(e.target===$('ov')&&!SENDING)closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden&&!SENDING)closeModal()});
+document.addEventListener('click',e=>{if(e.target.id==='clr'&&BUCKET&&!BUCKET.items.length){BUCKET=null;save();render()}});
+
+/* ---------- dispatch ---------- */
+let SENDING=false;
+function groupOrders(items){const o={};items.forEach(i=>{(o[i.orderid]=o[i.orderid]||{...i,n:0}).n++});return Object.values(o)}
+function askDispatch(){
+  const B=BUCKET,ords=groupOrders(B.items),inc=ords.filter(o=>o.n<o.total),porter=ords.filter(o=>o.porter||/porter/i.test(o.courier));
+  const vehNeeded=porter.length>0;const pv=porter.find(o=>o.veh);
+  modal(`<div class="mh">${vehNeeded?'🛵':'🚚'} Dispatch Bulk out #${B.no} · ${esc(B.courier||'Mixed')}</div><div class="mb">
+   <div style="display:flex;gap:26px"><div><div style="font-size:12px;color:#678">Orders</div><b style="font-size:26px">${ords.length}</b></div><div><div style="font-size:12px;color:#678">Boxes</div><b style="font-size:26px">${B.items.length}</b></div><div><div style="font-size:12px;color:#678">Time</div><b style="font-size:26px">${hm(Date.now())}</b></div></div>
+   ${inc.length?`<div style="margin-top:12px;background:#fff8ec;border:1.5px solid #e0a052;border-radius:10px;padding:9px 12px;color:#6b4a1a"><b>⚠ ${inc.length} order${inc.length>1?'s':''} not complete:</b> ${inc.map(o=>esc(o.orderid)+' · '+o.n+' of '+o.total).join(', ')}. ${inc.length>1?'They':'It'} will show as <b>Partly out</b> and the missing boxes stay in Pending.</div>`:''}
+   <div style="max-height:220px;overflow:auto"><table><tr><th>Order</th><th>Company</th><th>Courier</th><th>Boxes</th></tr>${ords.map(o=>`<tr><td>${esc(o.orderid)}</td><td>${esc(o.company||o.name)}</td><td>${esc(o.courier)}</td><td>${o.n} / ${o.total}</td></tr>`).join('')}</table></div>
+   ${vehNeeded?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="fld"><label>Vehicle number *</label><input id="vNo" value="${esc(pv?pv.veh:'')}" placeholder="KA01AB1234" style="text-transform:uppercase"></div><div class="fld"><label>Vehicle type</label><select id="vType"><option>Bike</option><option>Tata Ace</option><option>Pickup 8ft</option><option>Eeco</option><option>Truck</option></select></div><div class="fld"><label>Driver name</label><input id="vDr"></div><div class="fld"><label>Driver phone</label><input id="vPh" inputmode="tel"></div></div>`:`<div class="fld"><label>Pickup person name (optional)</label><input id="pickBy" placeholder="e.g. ${esc(B.courier||'courier')} pickup boy"></div>`}
+   <div id="mErr" style="color:#a52a1c;font-weight:700;margin-top:8px"></div></div>
+   <div class="mf"><button class="btn ghost" id="mx">Back</button><button class="btn green" id="my" style="padding:12px 20px">✓ Confirm dispatch</button></div>`);
+  $('mx').onclick=closeModal;$('my').onclick=doDispatch;
+  setTimeout(()=>{const f=$('vNo')||$('pickBy');if(f)f.focus()},60);
+}
+async function doDispatch(){
+  const B=BUCKET;if(!B||SENDING)return;
+  let veh='';if($('vNo')){const v=$('vNo').value.trim().toUpperCase().replace(/\s+/g,'');if(v.length<6){$('mErr').textContent='Enter the vehicle number for Porter.';return}
+    veh=[v,$('vType').value,$('vDr').value.trim(),$('vPh').value.trim()].filter(Boolean).join(' · ')}
+  const pickBy=$('pickBy')?$('pickBy').value.trim():'';
+  SENDING=true;$('my').disabled=true;$('mx').disabled=true;$('my').textContent='Sending…';
+  const items=B.items.slice().reverse(),results=[];
+  try{
+    for(let i=0;i<items.length;i+=25){const part=items.slice(i,i+25);
+      const d=await getJ('action=gatebatch&codes='+encodeURIComponent(part.map(b=>b.code).join('\n'))+'&by='+encodeURIComponent(GUARD.name+' · '+GUARD.gate+(pickBy?' · pickup: '+pickBy:''))+'&dev='+encodeURIComponent(DEVICE));
+      results.push(...(d.results||[]));part.forEach(p=>p.sent=true);save()}
+  }catch(e){SENDING=false;B.items=B.items.filter(x=>!x.sent);save();$('mErr').textContent=(results.length?results.length+' sent, the rest are still in the bucket. ':'Nothing was sent. The boxes are safe in the bucket. ')+'Check the internet and press Confirm again.';$('my').disabled=false;$('mx').disabled=false;$('my').textContent='✓ Confirm dispatch';render();return}
+  if(veh){const ids=[...new Set(items.filter(i=>i.porter||/porter/i.test(i.courier)).map(i=>i.orderid))];
+    for(const id of ids){try{await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'pt',op:'set',id,vehSet:true,veh,via:'Security gate · '+GUARD.name})})}catch(e){}}}
+  const ords=groupOrders(items),bad=results.filter(r=>/NOT FOUND|ALREADY OUT|MISMATCH/.test(r.status));
+  HIST.push({day:todayKey(),no:B.no,at:Date.now(),courier:B.courier,boxes:items.length,veh,pickBy,partly:ords.filter(o=>o.n<o.total).length,guard:GUARD.name,gate:GUARD.gate,orders:ords.map(o=>({orderid:o.orderid,company:o.company||o.name,city:o.city,courier:o.courier,n:o.n,total:o.total,awb:o.awb}))});
+  st.set('gb.hist',HIST);BUCKET=null;save();SENDING=false;closeModal();$('toasts').innerHTML='';
+  toast(bad.length?'t-dup':'t-ok',bad.length?`⚠ Bulk out sent · ${bad.length} problem${bad.length>1?'s':''}: ${bad.map(r=>esc(r.code)+' '+esc(r.status)).join(', ')}`:`✓ Bulk out #${HIST[HIST.length-1].no} dispatched · ${items.length} boxes marked Dispatched in the Label Log with date and time`,8000);beep(bad.length?'warn':'ok');
+  render();setTimeout(load,1500);
+}
+function viewHist(h){modal(`<div class="mh">📦 Bulk out #${h.no} · ${esc(h.courier||'Mixed')}</div><div class="mb">${hm(h.at)} · ${h.orders.length} orders · ${h.boxes} boxes · ${esc(h.guard)}${h.veh?'<br>Vehicle: <b>'+esc(h.veh)+'</b>':''}${h.pickBy?'<br>Pickup: '+esc(h.pickBy):''}<div style="max-height:360px;overflow:auto"><table><tr><th>Order</th><th>Company</th><th>City</th><th>Boxes</th></tr>${h.orders.map(o=>`<tr><td>${esc(o.orderid)}</td><td>${esc(o.company)}</td><td>${esc(o.city)}</td><td>${o.n} / ${o.total}</td></tr>`).join('')}</table></div></div><div class="mf"><button class="btn ghost" id="mx">Close</button><button class="btn green" id="my">🖨 Handover sheet</button></div>`);$('mx').onclick=closeModal;$('my').onclick=()=>printHist(h)}
+function printHist(h){
+  const d=new Date(h.at);
+  $('print').innerHTML=`<div style="display:flex;justify-content:space-between"><div><b style="font-size:18px">BoxUp Luxury Gifting</b><br>${esc(h.gate||'Main gate')} · Bengaluru<br>Handover sheet · Bulk out #${h.no}</div><div style="text-align:right">Courier: <b>${esc(h.courier||'Mixed')}</b><br>${d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})} · ${hm(h.at)}${h.veh?'<br>Vehicle: '+esc(h.veh):''}</div></div><br><table><tr><th>#</th><th>Order</th><th>AWB</th><th>Company</th><th>City</th><th>Boxes</th></tr>${h.orders.map((o,i)=>`<tr><td>${i+1}</td><td>${esc(o.orderid)}</td><td>${esc(o.awb||'')}</td><td>${esc(o.company)}</td><td>${esc(o.city)}</td><td>${o.n<o.total?o.n+' of '+o.total:o.n}</td></tr>`).join('')}<tr><th></th><th>Total</th><th></th><th></th><th></th><th>${h.boxes} boxes</th></tr></table><div style="display:flex;gap:60px;margin-top:50px"><div style="flex:1;border-top:1px solid #000;padding-top:4px">Guard: ${esc(h.guard)}</div><div style="flex:1;border-top:1px solid #000;padding-top:4px">Courier pickup name &amp; signature</div></div>`;
+  window.print();
+}
+
+/* ---------- guard ---------- */
+function askGuard(){
+  const names=st.get('gb.names',[]);
+  modal(`<div class="mh">⛨ Security Gate · Sign in</div><div class="mb">Enter your name and gate. No Google login needed.<div class="fld"><label>Guard name</label><input id="gN" list="gL" value="${esc(GUARD?GUARD.name:'')}"><datalist id="gL">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div><div class="fld"><label>Gate</label><select id="gG"><option>Main gate</option><option>Back gate</option><option>Warehouse gate</option></select></div><div id="mErr" style="color:#a52a1c;font-weight:700;margin-top:8px"></div></div><div class="mf"><button class="btn green" id="my" style="width:100%;padding:13px">Start shift →</button></div>`);
+  if(GUARD)$('gG').value=GUARD.gate;
+  const go=()=>{const n=$('gN').value.trim();if(n.length<2){$('mErr').textContent='Enter your name.';return}GUARD={name:n,gate:$('gG').value};st.set('gb.guard',GUARD);if(!names.includes(n))st.set('gb.names',[n,...names].slice(0,12));paintGuard();closeModal()};
+  $('my').onclick=go;$('gN').addEventListener('keydown',e=>{if(e.key==='Enter')go()});setTimeout(()=>$('gN').focus(),60);
+}
+function paintGuard(){$('gName').textContent=GUARD?GUARD.name+' · '+GUARD.gate:'Not signed in'}
+function tick(){const d=new Date();$('clock').textContent=d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})+' · '+hm(d)}
+
+/* ---------- start ---------- */
+paintGuard();tick();setInterval(tick,30000);render();load();setInterval(()=>{if(!SENDING)load()},60000);
+if(!GUARD)askGuard();else focusCode();
+</script></body></html>
