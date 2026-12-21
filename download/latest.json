@@ -1,7 +1,7 @@
 {
- "version": "1.0.2",
+ "version": "1.0.3",
  "file": "BoxUp-Gate-Setup.exe",
- "size": 76946300,
- "sha256": "b0166a474fa3d85eb574b5aba8f685f4e12c3316621a1d6f1b2c9aaa95d49d4a",
- "notes": "Inward / RTO scanning and automatic updates"
+ "size": 76963368,
+ "sha256": "962f6b71709b8c2d561207a1ce260c2a2f32c90554ee97d8b3b5d167711e3243",
+ "notes": "Full-screen scan pop-up and faster, safer uploads"
 }
