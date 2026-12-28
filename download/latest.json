@@ -1,7 +1,7 @@
 {
- "version": "1.0.3",
+ "version": "1.0.4",
  "file": "BoxUp-Gate-Setup.exe",
- "size": 76963368,
- "sha256": "962f6b71709b8c2d561207a1ce260c2a2f32c90554ee97d8b3b5d167711e3243",
- "notes": "Full-screen scan pop-up and faster, safer uploads"
+ "size": 77041377,
+ "sha256": "a987e9bae3e5a7500f45f6e471c944d579d2f4cad251848701915a4d6532c139",
+ "notes": "Courier RTO (not Porter): saved straight as RTO received, no form"
 }
