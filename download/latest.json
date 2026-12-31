@@ -1,7 +1,7 @@
 {
- "version": "1.0.6",
+ "version": "1.0.7",
  "file": "BoxUp-Gate-Setup.exe",
- "size": 77038786,
- "sha256": "711dadb09634f904262c9e7e49c50c55b3f72b9c69f986f243c8075406aa6dd6",
- "notes": "Box-level gate out: only the scanned boxes go out (e.g. boxes 2, 3, 5 of 5); shows which boxes are still to scan"
+ "size": 77098476,
+ "sha256": "d994613b443a74dc9bf950a491b5cd89035a1dca175fedcfb98017c0a9adde80",
+ "notes": "New simple board, one box per courier with PUSH, Inward with one bucket and SAVE"
 }
