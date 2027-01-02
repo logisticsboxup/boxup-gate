@@ -1,7 +1,7 @@
 {
- "version": "1.0.7",
+ "version": "1.0.8",
  "file": "BoxUp-Gate-Setup.exe",
- "size": 77098476,
- "sha256": "d994613b443a74dc9bf950a491b5cd89035a1dca175fedcfb98017c0a9adde80",
- "notes": "New simple board, one box per courier with PUSH, Inward with one bucket and SAVE"
+ "size": 77102167,
+ "sha256": "0bd578c34d663f5d7bfd68d3441006cff38169e705a99e62ac62b80f9c1ce28d",
+ "notes": "Outward and RTO scans are shown separately"
 }
